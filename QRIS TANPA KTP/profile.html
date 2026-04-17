@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile – TopUpGo</title>
+
+  <link rel="preconnect" href="[fonts.googleapis.com](https://fonts.googleapis.com)" />
+  <link rel="preconnect" href="[fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin />
+  <link href="[fonts.googleapis.com](https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap)" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animation.css" />
+
+  <style>
+    /* ── PROFILE PAGE SPECIFIC ── */
+
+    .profile-layout {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    /* ── Profile Card ── */
+    .profile-card {
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      padding: 36px 28px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(37, 99, 235, 0.06);
+      text-align: center;
+      position: sticky;
+      top: calc(var(--navbar-height) + 20px);
+    }
+
+    /* Avatar */
+    .avatar-container {
+      position: relative;
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 20px;
+    }
+
+    .avatar {
+      width: 100px; height: 100px;
+      border-radius: 50%;
+      background: var(--gradient-primary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: var(--white);
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.3);
+    }
+
+    .avatar-ring {
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      background: var(--gradient-primary) border-box;
+      -webkit-mask:
+        linear-gradient(#fff 0 0) padding-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: destination-out;
+      mask-composite: exclude;
+      animation: spin 4s linear infinite;
+    }
+
+    .avatar-badge {
+      position: absolute;
+      bottom: 4px; right: 4px;
+      width: 22px; height: 22px;
+      background: var(--success);
+      border-radius: 50%;
+      border: 2px solid var(--white);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.65rem;
+      color: var(--white);
+    }
+
+    .profile-name {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--gray-900);
+      margin-bottom: 4px;
+    }
+
+    .profile-email {
+      font-size: 0.875rem;
+      color: var(--gray-500);
+      margin-bottom: 6px;
+    }
+
+    .profile-member {
+      font-size: 0.775rem;
+      color: var(--gray-400);
+      margin-bottom: 20px;
+    }
+
+    /* Balance chip */
+    .balance-chip {
+      background: linear-gradient(135deg, #eff6ff, #e0f2fe);
+      border: 1.5px solid rgba(37, 99, 235, 0.15);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      margin: 20px 0;
+    }
+
+    .balance-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .balance-amount {
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: var(--gray-900);
+    }
+
+    .balance-sub {
+      font-size: 0.775rem;
+      color: var(--gray-400);
+      margin-top: 4px;
+    }
+
+    /* Level badge */
+    .level-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 16px;
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #92400e;
+      margin-bottom: 24px;
+    }
+
+    /* Profile action buttons */
+    .profile-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ── Right column cards ── */
+    .profile-right {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .info-card {
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(37, 99, 235, 0.06);
+    }
+
+    .info-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .info-card-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--gray-900);
+    }
+
+    /* Info rows */
+    .info-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--gray-50);
+    }
+
+    .info-row:last-child { border-bottom: none; }
+
+    .info-row-icon {
+      width: 40px; height: 40px;
+      border-radius: var(--radius-sm);
+      background: var(--gray-50);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .info-row-label {
+      font-size: 0.775rem;
+      color: var(--gray-400);
+      margin-bottom: 2px;
+    }
+
+    .info-row-value {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--gray-800);
+    }
+
+    /* Achievements */
+    .achievements-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .achievement {
+      background: var(--gray-50);
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      text-align: center;
+      border: 1.5px solid var(--gray-100);
+      transition: var(--transition-fast);
+    }
+
+    .achievement:hover {
+      border-color: rgba(37, 99, 235, 0.2);
+      background: rgba(37, 99, 235, 0.03);
+    }
+
+    .achievement-icon { font-size: 1.5rem; margin-bottom: 6px; }
+    .achievement-name {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--gray-700);
+    }
+    .achievement-desc {
+      font-size: 0.68rem;
+      color: var(--gray-400);
+      margin-top: 2px;
+    }
+
+    /* Mini transaction list */
+    .mini-txn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--gray-50);
+    }
+
+    .mini-txn:last-child { border-bottom: none; }
+
+    .mini-txn-icon {
+      width: 38px; height: 38px;
+      border-radius: var(--radius-sm);
+      background: var(--gray-100);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .mini-txn-name {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--gray-800);
+    }
+
+    .mini-txn-date {
+      font-size: 0.75rem;
+      color: var(--gray-400);
+    }
+
+    .mini-txn-amount {
+      margin-left: auto;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Edit Profile Modal */
+    .edit-form { text-align: left; }
+
+    /* Logout confirm */
+    .logout-warning {
+      background: rgba(239, 68, 68, 0.06);
+      border: 1px solid rgba(239, 68, 68, 0.15);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 24px;
+      font-size: 0.875rem;
+      color: var(--gray-600);
+      line-height: 1.6;
+    }
+
+    @media (max-width: 900px) {
+      .profile-layout {
+        grid-template-columns: 1fr;
+      }
+      .profile-card {
+        position: static;
+        max-width: 420px;
+        margin: 0 auto;
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .achievements-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-wrapper">
+    <div id="navbar-mount"></div>
+
+    <main>
+      <!-- Page Hero -->
+      <div class="page-hero">
+        <div class="section-label reveal">👤 Account</div>
+        <h1 class="page-hero-title reveal">My Profile</h1>
+        <p class="page-hero-subtitle reveal">
+          Manage your account, balance, and preferences.
+        </p>
+      </div>
+
+      <div class="profile-layout">
+
+        <!-- ══ LEFT: Profile Card ══ -->
+        <div class="profile-card reveal">
+          <!-- Avatar -->
+          <div class="avatar-container">
+            <div class="avatar" id="profile-avatar">A</div>
+            <div class="avatar-ring"></div>
+            <div class="avatar-badge">✓</div>
+          </div>
+
+          <h2 class="profile-name" id="display-name">Ahmad Fauzi</h2>
+          <p class="profile-email" id="display-email">ahmad.fauzi@email.com</p>
+          <p class="profile-member">Member since Jan 2024</p>
+
+          <!-- Level -->
+          <div class="level-badge">⭐ Gold Member</div>
+
+          <!-- Balance -->
+          <div class="balance-chip">
+            <div class="balance-label">💰 TopUpGo Balance</div>
+            <div class="balance-amount" id="display-balance">Rp 275.000</div>
+            <div class="balance-sub">Available · Tap to top up wallet</div>
+          </div>
+
+          <!-- Actions -->
+          <div class="profile-actions">
+            <button class="btn btn-primary btn-block"
+                    onclick="showModal('edit-modal')">
+              ✏️ Edit Profile
+            </button>
+            <button class="btn btn-outline btn-block"
+                    onclick="showModal('topup-wallet-modal')">
+              ➕ Top Up Wallet
+            </button>
+            <button class="btn btn-ghost btn-block"
+                    onclick="showModal('logout-modal')"
+                    style="color:var(--danger); border-color:rgba(239,68,68,0.2);">
+              🚪 Logout
+            </button>
+          </div>
+        </div>
+
+        <!-- ══ RIGHT: Info Cards ══ -->
+        <div class="profile-right">
+
+          <!-- Account Info -->
+          <div class="info-card reveal">
+            <div class="info-card-header">
+              <span class="info-card-title">Account Information</span>
+              <button class="btn btn-ghost btn-sm"
+                      onclick="showModal('edit-modal')">
+                Edit
+              </button>
+            </div>
+
+            <div class="info-row">
+              <div class="info-row-icon">👤</div>
+              <div>
+                <div class="info-row-label">Full Name</div>
+                <div class="info-row-value" id="info-name">Ahmad Fauzi</div>
+              </div>
+            </div>
+            <div class="info-row">
+              <div class="info-row-icon">📧</div>
+              <div>
+                <div class="info-row-label">Email Address</div>
+                <div class="info-row-value" id="info-email">ahmad.fauzi@email.com</div>
+              </div>
+            </div>
+            <div class="info-row">
+              <div class="info-row-icon">📞</div>
+              <div>
+                <div class="info-row-label">Phone Number</div>
+                <div class="info-row-value" id="info-phone">+62 812-3456-7890</div>
+              </div>
+            </div>
+            <div class="info-row">
+              <div class="info-row-icon">📍</div>
+              <div>
+                <div class="info-row-label">Location</div>
+                <div class="info-row-value">Jakarta, Indonesia</div>
+              </div>
+            </div>
+            <div class="info-row">
+              <div class="info-row-icon">🆔</div>
+              <div>
+                <div class="info-row-label">User ID</div>
+                <div class="info-row-value" style="font-family:monospace; font-size:0.825rem;">
+                  TPGO-8821937
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Achievements -->
+          <div class="info-card reveal">
+            <div class="info-card-header">
+              <span class="info-card-title">🏆 Achievements</span>
+              <span class="badge badge-success">4 / 6 unlocked</span>
+            </div>
+
+            <div class="achievements-grid">
+              <div class="achievement">
+                <div class="achievement-icon">⚡</div>
+                <div class="achievement-name">Speed Topper</div>
+                <div class="achievement-desc">10+ transactions</div>
+              </div>
+              <div class="achievement">
+                <div class="achievement-icon">💎</div>
+                <div class="achievement-name">Diamond Hunter</div>
+                <div class="achievement-desc">ML top-up pro</div>
+              </div>
+              <div class="achievement">
+                <div class="achievement-icon">🎯</div>
+                <div class="achievement-name">Accurate</div>
+                <div class="achievement-desc">No failed txns</div>
+              </div>
+              <div class="achievement"
+                   style="opacity:0.4; filter:grayscale(1);">
+                <div class="achievement-icon">🌟</div>
+                <div class="achievement-name">Super User</div>
+                <div class="achievement-desc">50+ transactions</div>
+              </div>
+              <div class="achievement"
+                   style="opacity:0.4; filter:grayscale(1);">
+                <div class="achievement-icon">💰</div>
+                <div class="achievement-name">Big Spender</div>
+                <div class="achievement-desc">Rp 1M+ total</div>
+              </div>
+              <div class="achievement">
+                <div class="achievement-icon">📱</div>
+                <div class="achievement-name">QR Master</div>
+                <div class="achievement-desc">5+ QR generated</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Transactions -->
+          <div class="info-card reveal">
+            <div class="info-card-header">
+              <span class="info-card-title">Recent Activity</span>
+              <a href="history.html" class="btn btn-ghost btn-sm">View All</a>
+            </div>
+
+            <div id="recent-txns">
+              <!-- Populated by JS -->
+              <div style="text-align:center; color:var(--gray-400); padding:20px 0; font-size:0.875rem;">
+                Loading…
+              </div>
+            </div>
+          </div>
+
+          <!-- Security -->
+          <div class="info-card reveal">
+            <div class="info-card-header">
+              <span class="info-card-title">🔒 Security</span>
+            </div>
+
+            <div class="info-row">
+              <div class="info-row-icon">🔑</div>
+              <div style="flex:1">
+                <div class="info-row-label">Password</div>
+                <div class="info-row-value">Last changed 30 days ago</div>
+              </div>
+              <button class="btn btn-ghost btn-sm"
+                      onclick="showToast('Password change feature coming soon.','info')">
+                Change
+              </button>
+            </div>
+            <div class="info-row">
+              <div class="info-row-icon">📲</div>
+              <div style="flex:1">
+                <div class="info-row-label">Two-Factor Auth</div>
+                <div class="info-row-value" style="color:var(--success);">Enabled</div>
+              </div>
+              <button class="btn btn-ghost btn-sm"
+                      onclick="showToast('2FA settings updated.','success')">
+                Manage
+              </button>
+            </div>
+            <div class="info-row">
+              <div class="info-row-icon">🖥️</div>
+              <div style="flex:1">
+                <div class="info-row-label">Active Sessions</div>
+                <div class="info-row-value">2 devices</div>
+              </div>
+              <button class="btn btn-ghost btn-sm"
+                      onclick="showToast('Other sessions terminated.','success')">
+                Revoke All
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+
+    <div id="footer-mount"></div>
+  </div>
+
+  <!-- ══ EDIT PROFILE MODAL ══ -->
+  <div class="modal-overlay" id="edit-modal" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:480px; text-align:left;">
+      <h2 class="modal-title" style="text-align:center; margin-bottom:24px;">
+        ✏️ Edit Profile
+      </h2>
+
+      <div class="edit-form">
+        <div class="form-group">
+          <label class="form-label" for="edit-name">Full Name</label>
+          <input type="text" id="edit-name" class="form-input"
+                 value="Ahmad Fauzi" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="edit-email">Email Address</label>
+          <input type="email" id="edit-email" class="form-input"
+                 value="ahmad.fauzi@email.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="edit-phone">Phone Number</label>
+          <input type="tel" id="edit-phone" class="form-input"
+                 value="+62 812-3456-7890" />
+        </div>
+      </div>
+
+      <div style="display:flex; gap:12px; margin-top:8px;">
+        <button class="btn btn-ghost" style="flex:1;"
+                onclick="hideModal('edit-modal')">
+          Cancel
+        </button>
+        <button class="btn btn-primary" style="flex:1;"
+                onclick="saveProfile()">
+          Save Changes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TOP UP WALLET MODAL ══ -->
+  <div class="modal-overlay" id="topup-wallet-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-icon" style="background:rgba(37,99,235,0.1); color:var(--primary); font-size:1.75rem;">💰</div>
+      <h2 class="modal-title">Top Up Balance</h2>
+      <p class="modal-subtitle">Select an amount to add to your TopUpGo wallet.</p>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:24px;">
+        <button class="btn btn-ghost" onclick="selectWalletAmount(50000)">Rp 50.000</button>
+        <button class="btn btn-ghost" onclick="selectWalletAmount(100000)">Rp 100.000</button>
+        <button class="btn btn-ghost" onclick="selectWalletAmount(200000)">Rp 200.000</button>
+        <button class="btn btn-ghost" onclick="selectWalletAmount(500000)">Rp 500.000</button>
+      </div>
+
+      <button class="btn btn-primary btn-block"
+              onclick="hideModal('topup-wallet-modal'); showToast('Wallet topped up! (Demo)','success');">
+        Confirm Top Up
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ LOGOUT MODAL ══ -->
+  <div class="modal-overlay" id="logout-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-icon"
+           style="background:rgba(239,68,68,0.1); color:var(--danger);">
+        🚪
+      </div>
+      <h2 class="modal-title">Logout</h2>
+
+      <div class="logout-warning">
+        Are you sure you want to log out of your TopUpGo account?
+        You'll need to sign in again to access your profile and history.
+      </div>
+
+      <div style="display:flex; gap:12px;">
+        <button class="btn btn-ghost" style="flex:1;"
+                onclick="hideModal('logout-modal')">
+          Cancel
+        </button>
+        <button class="btn btn-danger" style="flex:1;"
+                onclick="performLogout()">
+          Yes, Logout
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/main.js"></script>
+  <script>
+    /* ============================================
+       PROFILE PAGE SCRIPT
+       ============================================ */
+
+    /* ── LOAD & DISPLAY PROFILE ── */
+    function loadProfile() {
+      const profile = Storage.get('topupgo_profile', {
+        name:    'Ahmad Fauzi',
+        email:   'ahmad.fauzi@email.com',
+        phone:   '+62 812-3456-7890',
+        balance: 275000,
+      });
+
+      // Update sidebar
+      document.getElementById('display-name').textContent  = profile.name;
+      document.getElementById('display-email').textContent = profile.email;
+      document.getElementById('display-balance').textContent = formatIDR(profile.balance);
+
+      // Avatar initial
+      document.getElementById('profile-avatar').textContent =
+        profile.name.charAt(0).toUpperCase();
+
+      // Info card
+      document.getElementById('info-name').textContent  = profile.name;
+      document.getElementById('info-email').textContent = profile.email;
+      document.getElementById('info-phone').textContent = profile.phone;
+
+      // Pre-fill edit form
+      document.getElementById('edit-name').value  = profile.name;
+      document.getElementById('edit-email').value = profile.email;
+      document.getElementById('edit-phone').value = profile.phone;
+    }
+
+    /* ── SAVE PROFILE ── */
+    function saveProfile() {
+      const name  = document.getElementById('edit-name').value.trim();
+      const email = document.getElementById('edit-email').value.trim();
+      const phone = document.getElementById('edit-phone').value.trim();
+
+      if (!name || !email) {
+        showToast('Name and email are required.', 'error');
+        return;
+      }
+
+      const profile = Storage.get('topupgo_profile', {});
+      Storage.set('topupgo_profile', { ...profile, name, email, phone });
+
+      hideModal('edit-modal');
+      loadProfile();
+      showToast('Profile updated successfully!', 'success');
+    }
+
+    /* ── LOAD RECENT TRANSACTIONS ── */
+    function loadRecentTransactions() {
+      const history = Storage.get('topupgo_history', []);
+      const container = document.getElementById('recent-txns');
+
+      if (!history.length) {
+        container.innerHTML = `
+          <div style="text-align:center; color:var(--gray-400); padding:20px 0; font-size:0.875rem;">
+            No transactions yet.
+            <br><a href="topup.html" style="color:var(--primary); font-weight:600;">
+              Make your first top-up →
+            </a>
+          </div>
+        `;
+        return;
+      }
+
+      // Show last 4
+      container.innerHTML = history.slice(0, 4).map(txn => `
+        <div class="mini-txn">
+          <div class="mini-txn-icon">${txn.icon}</div>
+          <div>
+            <div class="mini-txn-name">${txn.service}</div>
+            <div class="mini-txn-date">${formatDate(txn.date)}</div>
+          </div>
+          <div class="mini-txn-amount">${formatIDR(txn.amount)}</div>
+        </div>
+      `).join('');
+    }
+
+    /* ── WALLET TOP UP ── */
+    function selectWalletAmount(amount) {
+      const profile = Storage.get('topupgo_profile', { balance: 0 });
+      profile.balance = (profile.balance || 0) + amount;
+      Storage.set('topupgo_profile', profile);
+      loadProfile();
+      hideModal('topup-wallet-modal');
+      showToast(`Rp ${amount.toLocaleString('id-ID')} added to your wallet!`, 'success');
+    }
+
+    /* ── LOGOUT (UI only) ── */
+    function performLogout() {
+      hideModal('logout-modal');
+
+      // Animate out
+      document.body.style.opacity = '0';
+      document.body.style.transition = 'opacity 0.4s ease';
+
+      setTimeout(() => {
+        showToast('Logged out. (Demo — no actual session)', 'info', 4000);
+        document.body.style.opacity = '1';
+      }, 500);
+    }
+
+    /* ── BOOT ── */
+    document.addEventListener('DOMContentLoaded', () => {
+      loadProfile();
+      loadRecentTransactions();
+    });
+  </script>
+</body>
+</html>

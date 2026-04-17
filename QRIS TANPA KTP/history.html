@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transaction History – TopUpGo</title>
+
+  <link rel="preconnect" href="[fonts.googleapis.com](https://fonts.googleapis.com)" />
+  <link rel="preconnect" href="[fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin />
+  <link href="[fonts.googleapis.com](https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap)" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animation.css" />
+
+  <style>
+    /* ── HISTORY PAGE SPECIFIC ── */
+
+    .history-layout {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    /* Summary stats bar */
+    .history-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(37, 99, 235, 0.06);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .stat-icon {
+      width: 48px; height: 48px;
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--gray-900);
+    }
+
+    .stat-label {
+      font-size: 0.775rem;
+      color: var(--gray-500);
+    }
+
+    /* Filter tabs */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .filter-label {
+      font-size: 0.825rem;
+      font-weight: 600;
+      color: var(--gray-500);
+      margin-right: 4px;
+    }
+
+    .filter-tab {
+      padding: 8px 20px;
+      border-radius: var(--radius-full);
+      border: 1.5px solid var(--gray-200);
+      background: var(--white);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--gray-600);
+      cursor: pointer;
+      transition: var(--transition-fast);
+    }
+
+    .filter-tab:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(37, 99, 235, 0.04);
+    }
+
+    .filter-tab.active {
+      background: var(--gradient-primary);
+      color: var(--white);
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    /* Search bar */
+    .search-wrapper {
+      position: relative;
+      margin-bottom: 24px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 13px 20px 13px 48px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-full);
+      font-size: 0.9rem;
+      color: var(--gray-800);
+      background: var(--white);
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition-fast);
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+      outline: none;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 18px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.1rem;
+      color: var(--gray-400);
+    }
+
+    /* Transaction list */
+    .txn-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .transaction-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(37, 99, 235, 0.06);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .transaction-card:hover {
+      transform: translateX(4px);
+      box-shadow: var(--shadow-lg);
+      border-color: rgba(37, 99, 235, 0.15);
+    }
+
+    .txn-icon {
+      width: 52px; height: 52px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #eff6ff, #e0f2fe);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .txn-body { flex: 1; min-width: 0; }
+
+    .txn-service {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .txn-meta {
+      font-size: 0.775rem;
+      color: var(--gray-400);
+    }
+
+    .txn-right { text-align: right; flex-shrink: 0; }
+
+    .txn-amount {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--gray-900);
+      margin-bottom: 4px;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 60px 24px;
+      color: var(--gray-400);
+    }
+
+    .empty-state-icon { font-size: 4rem; margin-bottom: 16px; opacity: 0.5; }
+    .empty-state h3 { font-size: 1.1rem; color: var(--gray-600); margin-bottom: 8px; }
+    .empty-state p { font-size: 0.875rem; margin-bottom: 24px; }
+
+    @media (max-width: 640px) {
+      .history-stats { grid-template-columns: 1fr; }
+      .transaction-card { padding: 16px; }
+      .txn-icon { width: 44px; height: 44px; font-size: 1.2rem; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-wrapper">
+    <div id="navbar-mount"></div>
+
+    <main>
+      <!-- Page Hero -->
+      <div class="page-hero">
+        <div class="section-label reveal">📋 Transactions</div>
+        <h1 class="page-hero-title reveal">Transaction History</h1>
+        <p class="page-hero-subtitle reveal">
+          Track all your top-up activity in one place.
+        </p>
+      </div>
+
+      <div class="history-layout">
+
+        <!-- Stats Row -->
+        <div class="history-stats reveal">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:linear-gradient(135deg,#dbeafe,#bfdbfe);">📦</div>
+            <div>
+              <div class="stat-value" id="stat-total">0</div>
+              <div class="stat-label">Total Transactions</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:linear-gradient(135deg,#d1fae5,#a7f3d0);">✅</div>
+            <div>
+              <div class="stat-value" id="stat-success">0</div>
+              <div class="stat-label">Successful</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:linear-gradient(135deg,#fef3c7,#fde68a);">⏳</div>
+            <div>
+              <div class="stat-value" id="stat-pending">0</div>
+              <div class="stat-label">Pending</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search -->
+        <div class="search-wrapper reveal">
+          <span class="search-icon">🔍</span>
+          <input type="text" class="search-input"
+                 id="search-input"
+                 placeholder="Search by service name or transaction ID…" />
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-bar reveal">
+          <span class="filter-label">Filter:</span>
+          <button class="filter-tab active" data-filter="all">
+            All
+          </button>
+          <button class="filter-tab" data-filter="success">
+            ✅ Success
+          </button>
+          <button class="filter-tab" data-filter="pending">
+            ⏳ Pending
+          </button>
+
+          <!-- Sort -->
+          <div style="margin-left:auto;">
+            <select id="sort-select" class="form-select"
+                    style="padding:8px 16px; font-size:0.825rem; border-radius:var(--radius-full);">
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="amount-high">Amount: High → Low</option>
+              <option value="amount-low">Amount: Low → High</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Transaction List -->
+        <div class="txn-list" id="txn-list">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Empty state (hidden by default) -->
+        <div id="empty-state" class="empty-state hidden">
+          <div class="empty-state-icon">📭</div>
+          <h3>No transactions found</h3>
+          <p>Try adjusting your filter or search term.</p>
+          <a href="topup.html" class="btn btn-primary">
+            Make Your First Top Up ⚡
+          </a>
+        </div>
+
+      </div>
+    </main>
+
+    <div id="footer-mount"></div>
+  </div>
+
+  <!-- Transaction Detail Modal -->
+  <div class="modal-overlay" id="detail-modal">
+    <div class="modal">
+      <div class="modal-icon success" id="detail-modal-icon">✓</div>
+      <h2 class="modal-title" id="detail-modal-title">Transaction Detail</h2>
+      <p class="modal-subtitle" id="detail-modal-date"></p>
+
+      <div class="modal-detail" id="detail-modal-body">
+        <!-- Filled by JS -->
+      </div>
+
+      <button class="btn btn-primary btn-block"
+              onclick="hideModal('detail-modal')">
+        Close
+      </button>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script>
+    /* ============================================
+       HISTORY PAGE SCRIPT
+       ============================================ */
+
+    /* ── FAKE SEED DATA ──
+       Pre-loaded if localStorage is empty, so the page
+       always looks populated on first visit.
+    ── */
+    const SEED_HISTORY = [
+      {
+        id: 'TXN1710000001', service: 'Mobile Legends', category: 'Mobile Games',
+        icon: '🎮', nominal: '170 Diamonds (+10)', amount: 54000,
+        userId: '123456789', date: new Date(Date.now() - 1 * 3600000).toISOString(),
+        status: 'success',
+      },
+      {
+        id: 'TXN1710000002', service: 'GoPay', category: 'E-Wallet',
+        icon: '💚', nominal: 'Rp 100.000', amount: 101500,
+        userId: '+62812-3456-7890', date: new Date(Date.now() - 26 * 3600000).toISOString(),
+        status: 'success',
+      },
+      {
+        id: 'TXN1710000003', service: 'Free Fire', category: 'Mobile Games',
+        icon: '🔥', nominal: '100 Diamonds (+8)', amount: 27000,
+        userId: 'FF-9871234', date: new Date(Date.now() - 52 * 3600000).toISOString(),
+        status: 'pending',
+      },
+      {
+        id: 'TXN1710000004', service: 'Telkomsel Pulsa', category: 'Pulsa & Data',
+        icon: '📡', nominal: '50.000', amount: 52000,
+        userId: '+62819-8765-4321', date: new Date(Date.now() - 72 * 3600000).toISOString(),
+        status: 'success',
+      },
+      {
+        id: 'TXN1710000005', service: 'OVO', category: 'E-Wallet',
+        icon: '💜', nominal: 'Rp 50.000', amount: 51000,
+        userId: '+62811-2233-4455', date: new Date(Date.now() - 120 * 3600000).toISOString(),
+        status: 'success',
+      },
+      {
+        id: 'TXN1710000006', service: 'PUBG Mobile', category: 'Mobile Games',
+        icon: '🪖', nominal: '600 UC (+50)', amount: 133000,
+        userId: 'PUBG-5551234', date: new Date(Date.now() - 200 * 3600000).toISOString(),
+        status: 'pending',
+      },
+      {
+        id: 'TXN1710000007', service: 'DANA', category: 'E-Wallet',
+        icon: '🔵', nominal: 'Rp 200.000', amount: 201000,
+        userId: '+62877-6655-4433', date: new Date(Date.now() - 240 * 3600000).toISOString(),
+        status: 'success',
+      },
+      {
+        id: 'TXN1710000008', service: 'Indosat Data', category: 'Pulsa & Data',
+        icon: '📶', nominal: '6 GB / 30 hari', amount: 60000,
+        userId: '+62857-1122-3344', date: new Date(Date.now() - 360 * 3600000).toISOString(),
+        status: 'success',
+      },
+    ];
+
+    /* ── STATE ── */
+    let allTransactions  = [];
+    let currentFilter    = 'all';
+    let currentSearch    = '';
+    let currentSort      = 'newest';
+
+    /* ── INIT ── */
+    function initHistory() {
+      // Merge seed + localStorage
+      let stored = Storage.get('topupgo_history', []);
+      // Only inject seed if localStorage is truly empty
+      if (!stored.length) {
+        stored = SEED_HISTORY;
+        Storage.set('topupgo_history', stored);
+      } else {
+        // Append any seed IDs not already present (for demo richness)
+        const storedIds = new Set(stored.map(t => t.id));
+        SEED_HISTORY.forEach(s => {
+          if (!storedIds.has(s.id)) stored.push(s);
+        });
+      }
+      allTransactions = stored;
+
+      updateStats();
+      renderList();
+      bindFilters();
+    }
+
+    /* ── STATS ── */
+    function updateStats() {
+      document.getElementById('stat-total').textContent   = allTransactions.length;
+      document.getElementById('stat-success').textContent =
+        allTransactions.filter(t => t.status === 'success').length;
+      document.getElementById('stat-pending').textContent =
+        allTransactions.filter(t => t.status === 'pending').length;
+    }
+
+    /* ── FILTER + SORT + SEARCH ── */
+    function getFilteredList() {
+      let list = [...allTransactions];
+
+      // Filter by status
+      if (currentFilter !== 'all') {
+        list = list.filter(t => t.status === currentFilter);
+      }
+
+      // Search
+      if (currentSearch.trim()) {
+        const q = currentSearch.toLowerCase();
+        list = list.filter(t =>
+          t.service.toLowerCase().includes(q) ||
+          t.id.toLowerCase().includes(q) ||
+          t.category.toLowerCase().includes(q)
+        );
+      }
+
+      // Sort
+      switch (currentSort) {
+        case 'oldest':
+          list.sort((a, b) => new Date(a.date) - new Date(b.date));
+          break;
+        case 'amount-high':
+          list.sort((a, b) => b.amount - a.amount);
+          break;
+        case 'amount-low':
+          list.sort((a, b) => a.amount - b.amount);
+          break;
+        default: // newest
+          list.sort((a, b) => new Date(b.date) - new Date(a.date));
+      }
+
+      return list;
+    }
+
+    /* ── RENDER ── */
+    function renderList() {
+      const container  = document.getElementById('txn-list');
+      const emptyState = document.getElementById('empty-state');
+      const list       = getFilteredList();
+
+      if (!list.length) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      container.innerHTML = list.map((txn, i) => `
+        <div class="transaction-card showing"
+             style="animation-delay:${i * 0.04}s;"
+             onclick="showDetail('${txn.id}')"
+             data-id="${txn.id}"
+             role="button" tabindex="0">
+          <!-- Icon -->
+          <div class="txn-icon">${txn.icon}</div>
+
+          <!-- Body -->
+          <div class="txn-body">
+            <div class="txn-service">${txn.service}</div>
+            <div class="txn-meta">
+              ${txn.nominal} &nbsp;·&nbsp; ${formatDate(txn.date)}
+            </div>
+          </div>
+
+          <!-- Right -->
+          <div class="txn-right">
+            <div class="txn-amount">${formatIDR(txn.amount)}</div>
+            <span class="badge ${txn.status === 'success' ? 'badge-success' : 'badge-pending'}">
+              <span class="badge-dot"></span>
+              ${txn.status === 'success' ? 'Success' : 'Pending'}
+            </span>
+          </div>
+        </div>
+      `).join('');
+
+      // Keyboard a11y
+      container.querySelectorAll('.transaction-card').forEach(card => {
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            showDetail(card.dataset.id);
+          }
+        });
+      });
+    }
+
+    /* ── DETAIL MODAL ── */
+    function showDetail(id) {
+      const txn = allTransactions.find(t => t.id === id);
+      if (!txn) return;
+
+      const iconEl   = document.getElementById('detail-modal-icon');
+      const titleEl  = document.getElementById('detail-modal-title');
+      const dateEl   = document.getElementById('detail-modal-date');
+      const bodyEl   = document.getElementById('detail-modal-body');
+
+      iconEl.textContent = txn.icon;
+      iconEl.className   = 'modal-icon ' + (txn.status === 'success' ? 'success' : '');
+      iconEl.style.background = txn.status === 'pending'
+        ? 'rgba(245,158,11,0.1)' : '';
+      iconEl.style.color = txn.status === 'pending' ? 'var(--warning)' : '';
+
+      titleEl.textContent = txn.service;
+      dateEl.textContent  = formatDate(txn.date);
+
+      bodyEl.innerHTML = `
+        <div class="modal-detail-row">
+          <span class="modal-detail-label">Transaction ID</span>
+          <span class="modal-detail-value" style="font-size:0.8rem;">${txn.id}</span>
+        </div>
+        <div class="modal-detail-row">
+          <span class="modal-detail-label">Category</span>
+          <span class="modal-detail-value">${txn.category}</span>
+        </div>
+        <div class="modal-detail-row">
+          <span class="modal-detail-label">Nominal</span>
+          <span class="modal-detail-value">${txn.nominal}</span>
+        </div>
+        <div class="modal-detail-row">
+          <span class="modal-detail-label">Account</span>
+          <span class="modal-detail-value">${txn.userId}</span>
+        </div>
+        <div class="modal-detail-row">
+          <span class="modal-detail-label">Amount</span>
+          <span class="modal-detail-value text-primary fw-bold">${formatIDR(txn.amount)}</span>
+        </div>
+        <div class="modal-detail-row">
+          <span class="modal-detail-label">Status</span>
+          <span class="badge ${txn.status === 'success' ? 'badge-success' : 'badge-pending'}">
+            <span class="badge-dot"></span>
+            ${txn.status === 'success' ? 'Success' : 'Pending'}
+          </span>
+        </div>
+      `;
+
+      showModal('detail-modal');
+    }
+
+    /* ── BIND FILTERS ── */
+    function bindFilters() {
+      // Filter tabs
+      document.querySelectorAll('.filter-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.filter-tab')
+            .forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          currentFilter = tab.dataset.filter;
+          renderList();
+        });
+      });
+
+      // Search
+      const searchInput = document.getElementById('search-input');
+      let debounceTimer;
+      searchInput.addEventListener('input', () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          currentSearch = searchInput.value;
+          renderList();
+        }, 250);
+      });
+
+      // Sort
+      document.getElementById('sort-select').addEventListener('change', (e) => {
+        currentSort = e.target.value;
+        renderList();
+      });
+    }
+
+    /* ── BOOT ── */
+    document.addEventListener('DOMContentLoaded', initHistory);
+  </script>
+</body>
+</html>

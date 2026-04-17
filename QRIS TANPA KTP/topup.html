@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Top Up – TopUpGo</title>
+
+  <link rel="preconnect" href="[fonts.googleapis.com](https://fonts.googleapis.com)" />
+  <link rel="preconnect" href="[fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin />
+  <link href="[fonts.googleapis.com](https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap)" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animation.css" />
+
+  <style>
+    /* ── TOPUP PAGE SPECIFIC ── */
+
+    .topup-layout {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 32px;
+      align-items: start;
+    }
+
+    /* Form card */
+    .topup-form-card {
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      padding: 36px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(37, 99, 235, 0.06);
+    }
+
+    .form-section-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--gray-100);
+    }
+
+    /* Nominal grid */
+    .nominal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 12px;
+    }
+
+    /* Sidebar: Summary */
+    .summary-card {
+      background: var(--white);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(37, 99, 235, 0.06);
+      position: sticky;
+      top: calc(var(--navbar-height) + 20px);
+    }
+
+    .summary-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--gray-900);
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .summary-empty {
+      text-align: center;
+      color: var(--gray-400);
+      padding: 20px 0;
+    }
+
+    .summary-empty-icon {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--gray-100);
+      font-size: 0.875rem;
+    }
+
+    .summary-row:last-child { border-bottom: none; }
+
+    .summary-row-label { color: var(--gray-500); }
+    .summary-row-value { font-weight: 600; color: var(--gray-800); }
+
+    .summary-total {
+      background: linear-gradient(135deg, #eff6ff, #e0f2fe);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin: 16px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .summary-total-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--gray-700);
+    }
+
+    .summary-total-amount {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    /* Quick-select chips for popular services */
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .quick-chip {
+      padding: 6px 14px;
+      background: var(--gray-100);
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--gray-600);
+      cursor: pointer;
+      transition: var(--transition-fast);
+    }
+
+    .quick-chip:hover {
+      background: rgba(37, 99, 235, 0.08);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Security badges */
+    .security-badges {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .security-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--gray-400);
+    }
+
+    @media (max-width: 900px) {
+      .topup-layout {
+        grid-template-columns: 1fr;
+      }
+      .summary-card {
+        position: static;
+        order: -1;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .topup-form-card { padding: 24px 20px; }
+      .nominal-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-wrapper">
+    <div id="navbar-mount"></div>
+
+    <main>
+      <!-- Page Hero -->
+      <div class="page-hero">
+        <div class="section-label reveal">⚡ Top Up Center</div>
+        <h1 class="page-hero-title reveal">Top Up Your Account</h1>
+        <p class="page-hero-subtitle reveal">
+          Choose a service, enter your ID, and get instant credits.
+        </p>
+      </div>
+
+      <!-- Main Layout -->
+      <div class="topup-layout">
+
+        <!-- ── LEFT: Form ── -->
+        <div class="topup-form-card reveal">
+          <form id="topup-form" onsubmit="return false;">
+
+            <!-- Step 1: User ID -->
+            <p class="form-section-title">01 · Account Information</p>
+            <div class="form-group">
+              <label class="form-label" for="user-id">
+                User ID / Phone Number
+              </label>
+              <div class="input-wrapper">
+                <span class="input-icon">👤</span>
+                <input
+                  type="text"
+                  id="user-id"
+                  class="form-input"
+                  placeholder="e.g. 123456789 or +62812..."
+                  maxlength="50"
+                  autocomplete="off"
+                />
+              </div>
+              <small style="color:var(--gray-400); font-size:0.775rem;">
+                Enter your in-game ID or registered phone number.
+              </small>
+            </div>
+
+            <!-- Step 2: Service -->
+            <p class="form-section-title" style="margin-top:28px;">02 · Select Service</p>
+
+            <!-- Quick-pick chips -->
+            <div class="quick-chips">
+              <button type="button" class="quick-chip"
+                      onclick="quickSelect('mobile_legend')">🎮 ML</button>
+              <button type="button" class="quick-chip"
+                      onclick="quickSelect('free_fire')">🔥 Free Fire</button>
+              <button type="button" class="quick-chip"
+                      onclick="quickSelect('gopay')">💚 GoPay</button>
+              <button type="button" class="quick-chip"
+                      onclick="quickSelect('ovo')">💜 OVO</button>
+              <button type="button" class="quick-chip"
+                      onclick="quickSelect('telkomsel')">📡 Telkomsel</button>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="service-select">
+                Service Category
+              </label>
+              <div class="input-wrapper">
+                <span class="input-icon">🛒</span>
+                <select id="service-select" class="form-select"
+                        style="padding-left:48px; appearance:none;">
+                  <!-- Populated by topup.js -->
+                </select>
+              </div>
+            </div>
+
+            <!-- Step 3: Nominal -->
+            <div id="nominal-section" class="hidden">
+              <p class="form-section-title" style="margin-top:28px;">03 · Select Nominal</p>
+              <div id="nominal-grid" class="nominal-grid"></div>
+            </div>
+
+          </form>
+        </div>
+
+        <!-- ── RIGHT: Summary Sidebar ── -->
+        <div class="summary-card reveal reveal-right">
+          <div class="summary-title">🧾 Order Summary</div>
+
+          <!-- Empty state -->
+          <div id="price-summary" class="hidden">
+            <div class="summary-row">
+              <span class="summary-row-label">Service</span>
+              <span class="summary-row-value" id="selected-service-name">—</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-row-label">Nominal</span>
+              <span class="summary-row-value" id="selected-label">—</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-row-label">Fee</span>
+              <span class="summary-row-value" style="color:var(--success);">Rp 0</span>
+            </div>
+            <div class="summary-total">
+              <span class="summary-total-label">Total</span>
+              <span class="summary-total-amount" id="selected-price">Rp 0</span>
+            </div>
+
+            <button id="continue-btn" class="btn btn-primary btn-block btn-lg"
+                    disabled>
+              Continue →
+            </button>
+
+            <div class="security-badges">
+              <span class="security-badge">🔒 SSL Encrypted</span>
+              <span class="security-badge">✓ Instant Process</span>
+            </div>
+          </div>
+
+          <!-- Shown when nothing selected -->
+          <div id="summary-placeholder">
+            <div class="summary-empty">
+              <div class="summary-empty-icon">🛒</div>
+              <p style="font-size:0.875rem;">
+                Select a service and nominal<br>to see your order summary.
+              </p>
+            </div>
+
+            <div style="margin-top:20px; padding-top:20px; border-top:1px solid var(--gray-100);">
+              <button id="continue-btn-placeholder"
+                      class="btn btn-primary btn-block btn-lg"
+                      disabled>
+                Continue →
+              </button>
+            </div>
+
+            <div class="security-badges">
+              <span class="security-badge">🔒 SSL Encrypted</span>
+              <span class="security-badge">✓ Instant Process</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <div id="footer-mount"></div>
+  </div>
+
+  <!-- ══ SUCCESS MODAL ══ -->
+  <div class="modal-overlay" id="success-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-icon success">✓</div>
+      <h2 class="modal-title">Transaction Successful!</h2>
+      <p class="modal-subtitle">
+        Your top-up has been processed and delivered instantly.
+      </p>
+
+      <div class="modal-detail">
+        <div class="modal-detail-row">
+          <span class="modal-detail-label">Transaction ID</span>
+          <span class="modal-detail-value" id="modal-txn-id" style="font-size:0.8rem;"></span>
+        </div>
+        <div class="modal-detail-row">
+          <span class="modal-detail-label">Service</span>
+          <span class="modal-detail-value" id="modal-txn-service"></span>
+        </div>
+        <div class="modal-detail-row">
+          <span class="modal-detail-label">Nominal</span>
+          <span class="modal-detail-value" id="modal-txn-nominal"></span>
+        </div>
+        <div class="modal-detail-row">
+          <span class="modal-detail-label">Account</span>
+          <span class="modal-detail-value" id="modal-txn-user"></span>
+        </div>
+        <div class="modal-detail-row">
+          <span class="modal-detail-label">Amount</span>
+          <span class="modal-detail-value text-primary fw-bold"
+                id="modal-txn-amount"></span>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:12px;">
+        <button class="btn btn-ghost" style="flex:1;"
+                onclick="closeSuccessModal()">
+          Close
+        </button>
+        <a href="history.html" class="btn btn-primary" style="flex:1;">
+          View History
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/main.js"></script>
+  <script src="js/topup.js"></script>
+  <script>
+    /* ── Quick-select helper (inline, needs access to topup.js) ── */
+    function quickSelect(serviceKey) {
+      const sel = document.getElementById('service-select');
+      if (!sel) return;
+      sel.value = serviceKey;
+      sel.dispatchEvent(new Event('change'));
+      // Scroll to nominal section
+      setTimeout(() => {
+        document.getElementById('nominal-section')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 200);
+    }
+
+    /* Sync the two continue buttons */
+    document.addEventListener('DOMContentLoaded', () => {
+      const btn1 = document.getElementById('continue-btn');
+      const btn2 = document.getElementById('continue-btn-placeholder');
+
+      // Make placeholder btn trigger the real one
+      btn2?.addEventListener('click', () => btn1?.click());
+
+      // Observe disabled state on btn1 to mirror to btn2
+      const observer = new MutationObserver(() => {
+        if (btn2) btn2.disabled = btn1?.disabled ?? true;
+      });
+      if (btn1) observer.observe(btn1, { attributes: true, attributeFilter: ['disabled'] });
+    });
+  </script>
+</body>
+</html>
